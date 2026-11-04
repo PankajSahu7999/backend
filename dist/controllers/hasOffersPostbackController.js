@@ -136,8 +136,8 @@ const generateTrackingClick = async (req, res) => {
         if (!casino_id) {
             return res.status(400).json({ error: 'Missing required field: casino_id' });
         }
-        // Generate unique click ID
-        const click_id = `clk_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        // Generate unique click ID or use client-provided one
+        const click_id = req.body.click_id || `clk_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         const click = await prisma_1.prisma.hasOffersClick.create({
             data: {
                 casino_id,
