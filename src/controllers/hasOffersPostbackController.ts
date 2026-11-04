@@ -349,3 +349,47 @@ export const getConversionAnalytics = async (req: Request, res: Response) => {
     res.status(500).json({ error: 'Failed to fetch conversion analytics' });
   }
 };
+
+/**
+ * Handle incoming tracking click redirect
+ * Redirects the user or Trackbox bot to the Moolzy offer URL with a unique affclickid
+ */
+export const handleTrackingRedirect = async (req: Request, res: Response) => {
+  try {
+    const offer_id = (req.query.offer_id || req.query.offer || '2958076') as string;
+    const click_id = `clk_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+
+    // Try finding casino or config
+    let casino = await prisma.casino.findFirst({
+      where: {
+        OR: [
+          { name: { contains: 'Moolzy', mode: 'insensitive' } },
+          { slug: { contains: 'moolzy' } },
+          { is_active: true }
+        ]
+      }
+    });
+
+    if (casino) {
+      const clientIp = (req.headers['x-forwarded-for'] as string)?.split(',')[0] || req.ip;
+      await prisma.hasOffersClick.create({
+        data: {
+          casino_id: casino.id,
+          click_id,
+          ip_address: clientIp,
+          user_agent: req.headers['user-agent'],
+          source: (req.query.source as string) || 'trackbox_test',
+          clicked_at: new Date()
+        }
+      }).catch((e) => console.warn('Could not save click in DB:', e.message));
+    }
+
+    const baseOfferUrl = 'https://lo.moolzy.com/u/b/2958076/vVeeD8G4iA9Z/';
+    const targetUrl = `${baseOfferUrl}?affclickid=${click_id}`;
+
+    return res.redirect(302, targetUrl);
+  } catch (error) {
+    console.error('Tracking redirect error:', error);
+    return res.redirect(302, `https://lo.moolzy.com/u/b/2958076/vVeeD8G4iA9Z/?affclickid=clk_${Date.now()}`);
+  }
+};

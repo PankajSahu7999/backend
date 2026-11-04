@@ -16,6 +16,13 @@ router.post('/postback', hasOffersPostbackController_1.handlePostback);
  */
 router.get('/postback', hasOffersPostbackController_1.handlePostback);
 /**
+ * @route   GET /api/hasoffers/track
+ * @desc    Handle tracking redirect for Trackbox / Moolzy tests and clicks
+ * @access  Public
+ */
+router.get('/track', hasOffersPostbackController_1.handleTrackingRedirect);
+router.get('/click', hasOffersPostbackController_1.handleTrackingRedirect);
+/**
  * @route   POST /api/hasoffers/click
  * @desc    Generate a tracking click with HasOffers parameters
  * @access  Private

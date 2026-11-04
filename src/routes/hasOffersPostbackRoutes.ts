@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   handlePostback,
   generateTrackingClick,
+  handleTrackingRedirect,
   getCasinoConversions,
   getConversionAnalytics
 } from '../controllers/hasOffersPostbackController';
@@ -21,6 +22,14 @@ router.post('/postback', handlePostback);
  * @access  Public (called by HasOffers networks)
  */
 router.get('/postback', handlePostback);
+
+/**
+ * @route   GET /api/hasoffers/track
+ * @desc    Handle tracking redirect for Trackbox / Moolzy tests and clicks
+ * @access  Public
+ */
+router.get('/track', handleTrackingRedirect);
+router.get('/click', handleTrackingRedirect);
 
 /**
  * @route   POST /api/hasoffers/click
