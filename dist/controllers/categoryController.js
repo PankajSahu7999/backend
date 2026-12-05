@@ -9,7 +9,18 @@ const getCategories = async (req, res) => {
             include: {
                 content_sections: {
                     orderBy: { sort_order: 'asc' }
-                }
+                },
+                _count: {
+                    select: {
+                        casinos: {
+                            where: {
+                                casino: {
+                                    status: 'active',
+                                },
+                            },
+                        },
+                    },
+                },
             }
         });
         res.json(categories);
