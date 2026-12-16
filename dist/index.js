@@ -227,11 +227,9 @@ app.get('/api/casinos/category/:slug', async (req, res) => {
             cleanSlug.replace(/-bonuses$/, '-bonus'),
             cleanSlug.replace(/-bonus$/, '-bonuses')
         ]));
-        const category = await prisma_1.prisma.casinoCategory.findFirst({
+        let category = await prisma_1.prisma.casinoCategory.findFirst({
             where: {
-                OR: variations.map((v) => ({
-                    slug: { equals: v, mode: 'insensitive' },
-                })),
+                slug: { equals: cleanSlug, mode: 'insensitive' },
             },
             include: {
                 content_sections: {
@@ -239,6 +237,20 @@ app.get('/api/casinos/category/:slug', async (req, res) => {
                 },
             },
         });
+        if (!category) {
+            category = await prisma_1.prisma.casinoCategory.findFirst({
+                where: {
+                    OR: variations.map((v) => ({
+                        slug: { equals: v, mode: 'insensitive' },
+                    })),
+                },
+                include: {
+                    content_sections: {
+                        orderBy: { sort_order: 'asc' },
+                    },
+                },
+            });
+        }
         if (!category) {
             return res.status(404).json({
                 error: 'Category not found',

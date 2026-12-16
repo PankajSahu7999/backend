@@ -22,7 +22,8 @@ const truncateString = (val: any, maxLength: number): string => {
 
 export const getCasinos = async (req: Request, res: Response) => {
   try {
-    const { search, limit, status } = req.query;
+    const { search, limit, status, slim } = req.query;
+    const isSlim = slim === 'true' || slim === '1';
     const where: any = {};
     const isAdmin = req.baseUrl.includes('/admin');
 
@@ -63,11 +64,13 @@ export const getCasinos = async (req: Request, res: Response) => {
             category: true
           }
         },
-        available_countries: {
-          include: {
-            country: true
-          }
-        },
+        ...(isSlim ? {} : {
+          available_countries: {
+            include: {
+              country: true
+            }
+          },
+        }),
         badges: {
           include: {
             badge: true
