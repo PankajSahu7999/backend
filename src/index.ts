@@ -245,6 +245,7 @@ app.get('/api/casinos/slug/:slug', getCasinoBySlug);
 app.get('/api/casinos/category/:slug', async (req, res) => {
   try {
     const { slug } = req.params;
+    const isSlim = req.query.slim === 'true' || req.query.slim === '1';
 
     const cleanSlug = slug.trim().toLowerCase();
     const variations = Array.from(new Set([
@@ -316,11 +317,13 @@ app.get('/api/casinos/category/:slug', async (req, res) => {
           },
         },
 
-        available_countries: {
-          include: {
-            country: true,
+        ...(isSlim ? {} : {
+          available_countries: {
+            include: {
+              country: true,
+            },
           },
-        },
+        }),
 
         bonuses: {
           where: {
@@ -348,7 +351,8 @@ app.get('/api/casinos/category/:slug', async (req, res) => {
 });
 app.get('/api/casinos', async (req, res) => {
   try {
-    const { search, limit } = req.query;
+    const { search, limit, slim } = req.query;
+    const isSlim = slim === 'true' || slim === '1';
     const where: any = { status: 'active' };
 
     if (search && typeof search === 'string' && search.trim() !== '') {
@@ -375,11 +379,13 @@ app.get('/api/casinos', async (req, res) => {
             category: true
           }
         },
-        available_countries: {
-          include: {
-            country: true
-          }
-        },
+        ...(isSlim ? {} : {
+          available_countries: {
+            include: {
+              country: true
+            }
+          },
+        }),
         bonuses: {
           where: { type: 'Welcome Bonus' },
           take: 1,
